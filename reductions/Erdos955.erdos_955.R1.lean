@@ -1,31 +1,30 @@
 import FormalConjectures.ErdosProblems.«955»
+import FormalConjecturesForMathlib.Data.Set.Density
 
-open scoped Classical
+/-! Reduction for Erdős 955: from "infinite, density exists, density is zero" to the target. -/
+
+open Nat Filter
+open scoped ArithmeticFunction ArithmeticFunction.sigma Topology
 
 namespace OMA.R_Erdos955_erdos_955_R1
 
-/-- Rewriting the aliquot sum `Erdos955.s x = σ 1 x - x` as `∑ d ∈ x.properDivisors, d` and
-unpacking `Set.HasDensity 0` into pure-`ℕ` counting ratios eliminates `Erdos955.s`,
-`ArithmeticFunction.sigma`, `Set.HasDensity`, `Tendsto`, and `ℝ`, reducing the Erdős–Granville–
-Pomerance–Spiro conjecture (Erdős 955) to pure-`ℕ` density-0 preservation under proper-divisor sums. -/
+/-- The preimage of a zero-density set under the sum-of-proper-divisors function is infinite. -/
 def H1 : Prop :=
-  (∀ A : Set ℕ,
-      (∀ m : ℕ, 1 ≤ m → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-        m * ((Finset.range N).filter (fun n => n ∈ A)).card ≤ N) →
-      ∀ m : ℕ, 1 ≤ m → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-        m * ((Finset.range N).filter (fun x => (∑ d ∈ x.properDivisors, d) ∈ A)).card ≤ N) →
-  ∀ A : Set ℕ, A.HasDensity 0 → {x | Erdos955.s x ∈ A}.HasDensity 0
+  ∀ A : Set ℕ, A.HasDensity 0 → { x | Erdos955.s x ∈ A }.Infinite
 
-/-- For every `A : Set ℕ` with pure-`ℕ` counting density `0`, the preimage
-`{x | ∑ d ∈ x.properDivisors, d ∈ A}` also has pure-`ℕ` counting density `0`. -/
+/-- The preimage of a zero-density set under the sum-of-proper-divisors function has a density. -/
 def H2 : Prop :=
-  ∀ A : Set ℕ,
-    (∀ m : ℕ, 1 ≤ m → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-      m * ((Finset.range N).filter (fun n => n ∈ A)).card ≤ N) →
-    ∀ m : ℕ, 1 ≤ m → ∃ N₀ : ℕ, ∀ N : ℕ, N₀ ≤ N →
-      m * ((Finset.range N).filter (fun x => (∑ d ∈ x.properDivisors, d) ∈ A)).card ≤ N
+  ∀ A : Set ℕ, A.HasDensity 0 → ∃ d : ℝ, { x | Erdos955.s x ∈ A }.HasDensity d
 
-theorem main : H1 → H2 → type_of% @Erdos955.erdos_955 :=
-  fun h1 h2 => h1 h2
+/-- If it has a density, that density is zero. -/
+def H3 : Prop :=
+  ∀ A : Set ℕ, A.HasDensity 0 → ∀ d : ℝ, { x | Erdos955.s x ∈ A }.HasDensity d → d = 0
+
+theorem main : H1 → H2 → H3 → type_of% @Erdos955.erdos_955 := by
+  intro h1 h2 h3 A hA
+  obtain ⟨d, hd⟩ := h2 A hA
+  have hd0 : d = 0 := h3 A hA d hd
+  rw [hd0] at hd
+  exact hd
 
 end OMA.R_Erdos955_erdos_955_R1
