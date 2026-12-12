@@ -16,10 +16,10 @@ open OMA.S_oeis_a280693 Finset
 
 /-! ### Section 1: Basic properties of `nextPrime`, `S`, `idx`, and `B` -/
 
-private lemma nextPrime_prime (p : ℕ) : (nextPrime p).Prime :=
+private lemma q0 (p : ℕ) : (nextPrime p).Prime :=
   Nat.nth_mem_of_infinite Nat.infinite_setOfPred_prime _
 
-private lemma lt_nextPrime {p : ℕ} (hp : p.Prime) : p < nextPrime p := by
+private lemma q1 {p : ℕ} (hp : p.Prime) : p < nextPrime p := by
   unfold nextPrime
   have hcnt : Nat.count Nat.Prime p < Nat.primeCounting p := by
     rw [Nat.primeCounting, Nat.primeCounting', Nat.count_succ, if_pos hp]
@@ -28,7 +28,7 @@ private lemma lt_nextPrime {p : ℕ} (hp : p.Prime) : p < nextPrime p := by
     _ < Nat.nth Nat.Prime (Nat.primeCounting p) :=
       Nat.nth_strictMono Nat.infinite_setOfPred_prime hcnt
 
-private lemma nextPrime_le_of_lt {p r : ℕ} (hr : r.Prime) (hpr : p < r) :
+private lemma q2 {p r : ℕ} (hr : r.Prime) (hpr : p < r) :
     nextPrime p ≤ r := by
   unfold nextPrime
   have hcnt : Nat.primeCounting p ≤ Nat.count Nat.Prime r := by
@@ -39,48 +39,48 @@ private lemma nextPrime_le_of_lt {p r : ℕ} (hr : r.Prime) (hpr : p < r) :
         Nat.nth_monotone Nat.infinite_setOfPred_prime hcnt
     _ = r := Nat.nth_count hr
 
-private lemma nextPrime_two : nextPrime 2 = 3 := by
+private lemma q3 : nextPrime 2 = 3 := by
   have hp3 : Nat.Prime 3 := by decide
-  have h1 : 2 < nextPrime 2 := lt_nextPrime Nat.prime_two
-  have h2 : nextPrime 2 ≤ 3 := nextPrime_le_of_lt hp3 (by decide)
+  have h1 : 2 < nextPrime 2 := q1 Nat.prime_two
+  have h2 : nextPrime 2 ≤ 3 := q2 hp3 (by decide)
   omega
 
-private lemma S_pos (n : ℕ) : 0 < S n := by
+private lemma q4 (n : ℕ) : 0 < S n := by
   unfold S
   rw [Finsupp.prod]
-  exact Finset.prod_pos fun p _ => pow_pos (nextPrime_prime p).pos _
+  exact Finset.prod_pos fun p _ => pow_pos (q0 p).pos _
 
-private lemma S_one : S 1 = 1 := by
+private lemma q5 : S 1 = 1 := by
   simp [S]
 
-private lemma S_prime {p : ℕ} (hp : p.Prime) : S p = nextPrime p := by
+private lemma q6 {p : ℕ} (hp : p.Prime) : S p = nextPrime p := by
   simp [S, hp.factorization]
 
-private lemma S_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) : S (a * b) = S a * S b := by
+private lemma q7 {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) : S (a * b) = S a * S b := by
   unfold S
   rw [Nat.factorization_mul ha hb]
   exact Finsupp.prod_add_index' (fun _ => pow_zero _) (fun _ _ _ => pow_add _ _ _)
 
-private lemma le_S {n : ℕ} (hn : 1 ≤ n) : n ≤ S n := by
+private lemma q8 {n : ℕ} (hn : 1 ≤ n) : n ≤ S n := by
   have hfac : n.factorization.prod (· ^ ·) = n := Nat.prod_factorization_pow_eq_self (by omega)
   conv_lhs => rw [← hfac]
   unfold S
   rw [Finsupp.prod, Finsupp.prod]
   refine Finset.prod_le_prod' fun p hp => ?_
   have hpp : p.Prime := Nat.prime_of_mem_primeFactors (by simpa [Nat.support_factorization] using hp)
-  exact Nat.pow_le_pow_left (lt_nextPrime hpp).le _
+  exact Nat.pow_le_pow_left (q1 hpp).le _
 
-private lemma S_odd (n : ℕ) : Odd (S n) := by
+private lemma q9 (n : ℕ) : Odd (S n) := by
   unfold S
   rw [Finsupp.prod]
   refine Finset.prod_induction _ (fun x => Odd x) (fun _ _ ha hb => ha.mul hb) odd_one fun p hp => ?_
   have hpp : p.Prime := Nat.prime_of_mem_primeFactors (by simpa [Nat.support_factorization] using hp)
-  have hq : (nextPrime p).Prime := nextPrime_prime p
-  have hq2 : 2 < nextPrime p := lt_of_le_of_lt hpp.two_le (lt_nextPrime hpp)
+  have hq : (nextPrime p).Prime := q0 p
+  have hq2 : 2 < nextPrime p := lt_of_le_of_lt hpp.two_le (q1 hpp)
   have hq_odd : Odd (nextPrime p) := hq.odd_of_ne_two (by omega)
   exact hq_odd.pow
 
-private lemma infinite_minFac_eq {q : ℕ} (hq : q.Prime) :
+private lemma q10 {q : ℕ} (hq : q.Prime) :
     Set.Infinite {k : ℕ | 2 ≤ k ∧ k.minFac = q} := by
   refine Set.infinite_of_injective_forall_mem (f := fun t : ℕ => q ^ (t + 1)) ?_ ?_
   · intro a b hab
@@ -96,34 +96,34 @@ private lemma infinite_minFac_eq {q : ℕ} (hq : q.Prime) :
       (hq.eq_one_or_self_of_dvd _ hd).resolve_left hmf_p.ne_one |>.ge
     omega
 
-private lemma B_mem {n : ℕ} (hn : 2 ≤ n) :
+private lemma q11 {n : ℕ} (hn : 2 ≤ n) :
     2 ≤ B n ∧ (B n).minFac = nextPrime n.minFac := by
   unfold B
   rw [if_neg (by omega)]
-  exact Nat.nth_mem_of_infinite (infinite_minFac_eq (nextPrime_prime n.minFac)) _
+  exact Nat.nth_mem_of_infinite (q10 (q0 n.minFac)) _
 
-private lemma B_odd {n : ℕ} (hn : 2 ≤ n) : Odd (B n) := by
-  obtain ⟨h2, hmf⟩ := B_mem hn
+private lemma q12 {n : ℕ} (hn : 2 ≤ n) : Odd (B n) := by
+  obtain ⟨h2, hmf⟩ := q11 hn
   have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
-  have hq2 : 2 < nextPrime n.minFac := lt_of_le_of_lt hp.two_le (lt_nextPrime hp)
+  have hq2 : 2 < nextPrime n.minFac := lt_of_le_of_lt hp.two_le (q1 hp)
   rw [Nat.odd_iff]
   by_contra h
   have h2dvd : 2 ∣ B n := by omega
   have hle : (B n).minFac ≤ 2 := Nat.minFac_le_of_dvd (by decide) h2dvd
   omega
 
-/-! ### Section 2: Rough numbers `Rough` and `Phi` -/
+/-! ### Section 2: q13 numbers `q13` and `q14` -/
 
-private def Rough (r x : ℕ) : Prop := x = 1 ∨ r ≤ x.minFac
+private def q13 (r x : ℕ) : Prop := x = 1 ∨ r ≤ x.minFac
 
-private instance (r x : ℕ) : Decidable (Rough r x) := by
-  unfold Rough; infer_instance
+private instance (r x : ℕ) : Decidable (q13 r x) := by
+  unfold q13; infer_instance
 
-private def Phi (r N : ℕ) : ℕ :=
-  ((Finset.Icc 1 N).filter (fun x => Rough r x)).card
+private def q14 (r N : ℕ) : ℕ :=
+  ((Finset.Icc 1 N).filter (fun x => q13 r x)).card
 
-private lemma rough_iff_forall_prime {r x : ℕ} (hx : 1 ≤ x) :
-    Rough r x ↔ ∀ s : ℕ, s.Prime → s ∣ x → r ≤ s := by
+private lemma q15 {r x : ℕ} (hx : 1 ≤ x) :
+    q13 r x ↔ ∀ s : ℕ, s.Prime → s ∣ x → r ≤ s := by
   constructor
   · rintro (rfl | hle) s hs hsd
     · exact absurd (Nat.le_of_dvd one_pos hsd) (by have := hs.two_le; omega)
@@ -134,21 +134,21 @@ private lemma rough_iff_forall_prime {r x : ℕ} (hx : 1 ≤ x) :
     · right
       exact h x.minFac (Nat.minFac_prime hx1) (Nat.minFac_dvd x)
 
-private lemma rough_nextPrime_iff {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) :
-    Rough (nextPrime p) x ↔ Rough p x ∧ ¬ p ∣ x := by
-  rw [rough_iff_forall_prime hx, rough_iff_forall_prime hx]
+private lemma q16 {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) :
+    q13 (nextPrime p) x ↔ q13 p x ∧ ¬ p ∣ x := by
+  rw [q15 hx, q15 hx]
   constructor
   · intro h
-    refine ⟨fun s hs hsd => le_trans (lt_nextPrime hp).le (h s hs hsd), fun hpd => ?_⟩
+    refine ⟨fun s hs hsd => le_trans (q1 hp).le (h s hs hsd), fun hpd => ?_⟩
     have := h p hp hpd
-    have := lt_nextPrime hp
+    have := q1 hp
     omega
   · rintro ⟨h1, hnd⟩ s hs hsd
     have hps : p ≤ s := h1 s hs hsd
     have hne : p ≠ s := fun heq => hnd (heq ▸ hsd)
-    exact nextPrime_le_of_lt hs (by omega)
+    exact q2 hs (by omega)
 
-private lemma minFac_mul_eq {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) (hr : Rough p x) :
+private lemma q17 {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) (hr : q13 p x) :
     (p * x).minFac = p := by
   have hpx1 : p * x ≠ 1 := by
     have := hp.two_le; nlinarith
@@ -158,12 +158,12 @@ private lemma minFac_mul_eq {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) (hr : Roug
     have hd : (p * x).minFac ∣ p * x := Nat.minFac_dvd (p * x)
     rcases hmf_p.dvd_mul.mp hd with hdp | hdx
     · exact (hp.eq_one_or_self_of_dvd _ hdp).resolve_left hmf_p.ne_one |>.ge
-    · exact (rough_iff_forall_prime hx).mp hr _ hmf_p hdx
+    · exact (q15 hx).mp hr _ hmf_p hdx
   omega
 
-private lemma card_minFac_eq_phi {p m : ℕ} (hp : p.Prime) :
-    ((Finset.Icc 2 (p * m)).filter (fun k => k.minFac = p)).card = Phi p m := by
-  unfold Phi
+private lemma q18 {p m : ℕ} (hp : p.Prime) :
+    ((Finset.Icc 2 (p * m)).filter (fun k => k.minFac = p)).card = q14 p m := by
+  unfold q14
   refine Finset.card_bij (fun k _ => k / p) ?_ ?_ ?_
   · intro k hk
     simp only [mem_filter, mem_Icc] at hk ⊢
@@ -175,7 +175,7 @@ private lemma card_minFac_eq_phi {p m : ℕ} (hp : p.Prime) :
         by_contra h0; push Not at h0; interval_cases t; omega
       rw [Nat.mul_div_cancel_left t hp.pos]; exact ht
     have hkpm : k / p ≤ m := Nat.div_le_of_le_mul (by linarith)
-    refine ⟨⟨hkp1, hkpm⟩, (rough_iff_forall_prime hkp1).mpr fun s hs hsd => ?_⟩
+    refine ⟨⟨hkp1, hkpm⟩, (q15 hkp1).mpr fun s hs hsd => ?_⟩
     have hsk : s ∣ k := dvd_trans hsd (Nat.div_dvd_of_dvd hpk)
     exact hmf ▸ Nat.minFac_le_of_dvd hs.two_le hsk
   · intro k₁ hk₁ k₂ hk₂ heq
@@ -190,11 +190,11 @@ private lemma card_minFac_eq_phi {p m : ℕ} (hp : p.Prime) :
     obtain ⟨⟨hx1, hxm⟩, hrx⟩ := hx
     refine ⟨p * x, ?_, Nat.mul_div_cancel_left x hp.pos⟩
     simp only [mem_filter, mem_Icc]
-    refine ⟨⟨?_, Nat.mul_le_mul_left p hxm⟩, minFac_mul_eq hp hx1 hrx⟩
+    refine ⟨⟨?_, Nat.mul_le_mul_left p hxm⟩, q17 hp hx1 hrx⟩
     have := hp.two_le; nlinarith
 
-private lemma idx_eq_phi {n : ℕ} (hn : 2 ≤ n) :
-    idx n = Phi n.minFac (n / n.minFac) := by
+private lemma q19 {n : ℕ} (hn : 2 ≤ n) :
+    idx n = q14 n.minFac (n / n.minFac) := by
   unfold idx
   have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
   have hmul : n.minFac * (n / n.minFac) = n := Nat.mul_div_cancel' (Nat.minFac_dvd n)
@@ -202,24 +202,24 @@ private lemma idx_eq_phi {n : ℕ} (hn : 2 ≤ n) :
       ((Finset.Icc 2 (n.minFac * (n / n.minFac))).filter (fun k => k.minFac = n.minFac)).card := by
     rw [hmul]
   rw [heq]
-  exact card_minFac_eq_phi hp
+  exact q18 hp
 
-private lemma phi_pos {r m : ℕ} (hm : 1 ≤ m) : 1 ≤ Phi r m := by
-  unfold Phi
+private lemma q20 {r m : ℕ} (hm : 1 ≤ m) : 1 ≤ q14 r m := by
+  unfold q14
   exact Finset.card_pos.mpr ⟨1, by simp only [mem_filter, mem_Icc]; exact ⟨⟨le_rfl, hm⟩, Or.inl rfl⟩⟩
 
-private lemma phi_mono {r a b : ℕ} (hab : a ≤ b) : Phi r a ≤ Phi r b := by
-  unfold Phi
+private lemma q21 {r a b : ℕ} (hab : a ≤ b) : q14 r a ≤ q14 r b := by
+  unfold q14
   exact Finset.card_le_card fun x hx => by
     simp only [mem_filter, mem_Icc] at hx ⊢
     exact ⟨⟨hx.1.1, hx.1.2.trans hab⟩, hx.2⟩
 
-private lemma phi_split {p m : ℕ} (hp : p.Prime) :
-    Phi p m = Phi (nextPrime p) m + Phi p (m / p) := by
-  unfold Phi
-  have hpart : ((Finset.Icc 1 m).filter (fun x => Rough p x)).card =
-      (((Finset.Icc 1 m).filter (fun x => Rough p x)).filter (fun x => ¬ p ∣ x)).card +
-      (((Finset.Icc 1 m).filter (fun x => Rough p x)).filter (fun x => p ∣ x)).card := by
+private lemma q22 {p m : ℕ} (hp : p.Prime) :
+    q14 p m = q14 (nextPrime p) m + q14 p (m / p) := by
+  unfold q14
+  have hpart : ((Finset.Icc 1 m).filter (fun x => q13 p x)).card =
+      (((Finset.Icc 1 m).filter (fun x => q13 p x)).filter (fun x => ¬ p ∣ x)).card +
+      (((Finset.Icc 1 m).filter (fun x => q13 p x)).filter (fun x => p ∣ x)).card := by
     rw [← Finset.card_union_of_disjoint]
     · congr 1; ext x; simp only [mem_union, mem_filter]; tauto
     · rw [Finset.disjoint_left]; intro x hx1 hx2
@@ -230,9 +230,9 @@ private lemma phi_split {p m : ℕ} (hp : p.Prime) :
     simp only [mem_filter, mem_Icc]
     constructor
     · rintro ⟨⟨hx, hr⟩, hnd⟩
-      exact ⟨hx, (rough_nextPrime_iff hp hx.1).mpr ⟨hr, hnd⟩⟩
+      exact ⟨hx, (q16 hp hx.1).mpr ⟨hr, hnd⟩⟩
     · rintro ⟨hx, hr⟩
-      have h := (rough_nextPrime_iff hp hx.1).mp hr
+      have h := (q16 hp hx.1).mp hr
       exact ⟨⟨hx, h.1⟩, h.2⟩
   · refine Finset.card_bij (fun x _ => x / p) ?_ ?_ ?_
     · intro x hx
@@ -243,8 +243,8 @@ private lemma phi_split {p m : ℕ} (hp : p.Prime) :
         have ht : 1 ≤ t := by
           by_contra h0; push Not at h0; interval_cases t; omega
         rw [Nat.mul_div_cancel_left t hp.pos]; exact ht
-      refine ⟨⟨hxp1, Nat.div_le_div_right hxm⟩, (rough_iff_forall_prime hxp1).mpr fun s hs hsd => ?_⟩
-      exact (rough_iff_forall_prime hx1).mp hrx s hs (dvd_trans hsd (Nat.div_dvd_of_dvd hpx))
+      refine ⟨⟨hxp1, Nat.div_le_div_right hxm⟩, (q15 hxp1).mpr fun s hs hsd => ?_⟩
+      exact (q15 hx1).mp hrx s hs (dvd_trans hsd (Nat.div_dvd_of_dvd hpx))
     · intro x₁ hx₁ x₂ hx₂ heq
       simp only [mem_filter] at hx₁ hx₂
       calc x₁ = p * (x₁ / p) := (Nat.mul_div_cancel' hx₁.2).symm
@@ -260,26 +260,26 @@ private lemma phi_split {p m : ℕ} (hp : p.Prime) :
           _ ≤ m := Nat.mul_div_le m p
       have hpy1 : 1 ≤ p * y := by have := hp.two_le; nlinarith
       refine ⟨⟨⟨hpy1, hpy_le⟩, ?_⟩, dvd_mul_right p y⟩
-      rw [rough_iff_forall_prime hpy1]
+      rw [q15 hpy1]
       intro s hs hsd
       rcases hs.dvd_mul.mp hsd with hsp | hsy
       · exact (hp.eq_one_or_self_of_dvd s hsp).resolve_left hs.ne_one |>.ge
-      · exact (rough_iff_forall_prime hy1).mp hry s hs hsy
+      · exact (q15 hy1).mp hry s hs hsy
 
-private lemma phi_sub_ge_primes_Ioc {p m N : ℕ} (hpm : p ≤ m) (hmN : m ≤ N) :
-    Phi (nextPrime p) m + ((Finset.Ioc m N).filter Nat.Prime).card ≤ Phi (nextPrime p) N := by
-  unfold Phi
-  have hsub : (Finset.Icc 1 m).filter (fun x => Rough (nextPrime p) x) ∪
+private lemma q23 {p m N : ℕ} (hpm : p ≤ m) (hmN : m ≤ N) :
+    q14 (nextPrime p) m + ((Finset.Ioc m N).filter Nat.Prime).card ≤ q14 (nextPrime p) N := by
+  unfold q14
+  have hsub : (Finset.Icc 1 m).filter (fun x => q13 (nextPrime p) x) ∪
       (Finset.Ioc m N).filter Nat.Prime ⊆
-      (Finset.Icc 1 N).filter (fun x => Rough (nextPrime p) x) := by
+      (Finset.Icc 1 N).filter (fun x => q13 (nextPrime p) x) := by
     intro x hx
     simp only [mem_union, mem_filter, mem_Icc, mem_Ioc] at hx ⊢
     rcases hx with ⟨⟨hx1, hxm⟩, hr⟩ | ⟨⟨hmx, hxN⟩, hxp⟩
     · exact ⟨⟨hx1, hxm.trans hmN⟩, hr⟩
     · refine ⟨⟨by omega, hxN⟩, Or.inr ?_⟩
       rw [hxp.minFac_eq]
-      exact nextPrime_le_of_lt hxp (by omega)
-  have hdisj : Disjoint ((Finset.Icc 1 m).filter (fun x => Rough (nextPrime p) x))
+      exact q2 hxp (by omega)
+  have hdisj : Disjoint ((Finset.Icc 1 m).filter (fun x => q13 (nextPrime p) x))
       ((Finset.Ioc m N).filter Nat.Prime) := by
     rw [Finset.disjoint_left]
     intro x hx1 hx2
@@ -290,17 +290,17 @@ private lemma phi_sub_ge_primes_Ioc {p m N : ℕ} (hpm : p ≤ m) (hmN : m ≤ N
 
 /-! ### Section 3: Periodicity and coprime-block bounds -/
 
-private lemma coprime_mod_iff (x d : ℕ) : d.Coprime (x % d) ↔ x.Coprime d := by
+private lemma q24 (x d : ℕ) : d.Coprime (x % d) ↔ x.Coprime d := by
   unfold Nat.Coprime
   rw [Nat.gcd_comm d (x % d), ← Nat.gcd_rec, Nat.gcd_comm]
 
-private lemma card_coprime_block (a d : ℕ) (hd : 1 ≤ d) :
+private lemma q25 (a d : ℕ) (hd : 1 ≤ d) :
     ((Finset.Icc (a * d + 1) ((a + 1) * d)).filter (fun x => x.Coprime d)).card = Nat.totient d := by
   rw [Nat.totient]
   refine Finset.card_bij (fun x _ => x % d) ?_ ?_ ?_
   · intro x hx
     simp only [mem_filter, mem_Icc, mem_range] at hx ⊢
-    exact ⟨Nat.mod_lt x hd, (coprime_mod_iff x d).mpr hx.2⟩
+    exact ⟨Nat.mod_lt x hd, (q24 x d).mpr hx.2⟩
   · intro x₁ hx₁ x₂ hx₂ heq
     simp only [mem_filter, mem_Icc] at hx₁ hx₂
     by_cases hm1 : x₁ % d = 0
@@ -368,9 +368,9 @@ private lemma card_coprime_block (a d : ℕ) (hd : 1 ≤ d) :
         rw [add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr.1]
       refine ⟨a * d + r, ?_, hmod⟩
       simp only [mem_filter, mem_Icc]
-      refine ⟨⟨by omega, by nlinarith⟩, (coprime_mod_iff (a * d + r) d).mp (by rw [hmod]; exact hr.2)⟩
+      refine ⟨⟨by omega, by nlinarith⟩, (q24 (a * d + r) d).mp (by rw [hmod]; exact hr.2)⟩
 
-private lemma card_coprime_mul (a d : ℕ) (hd : 1 ≤ d) :
+private lemma q26 (a d : ℕ) (hd : 1 ≤ d) :
     ((Finset.Icc 1 (a * d)).filter (fun x => x.Coprime d)).card = a * Nat.totient d := by
   induction a with
   | zero => simp
@@ -384,18 +384,18 @@ private lemma card_coprime_mul (a d : ℕ) (hd : 1 ≤ d) :
       simp only [mem_Icc] at hx1 hx2; omega
     rw [hpart, Finset.filter_union, Finset.card_union_of_disjoint
       (Disjoint.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _) hdisj),
-      ih, card_coprime_block k d hd, add_mul, one_mul]
+      ih, q25 k d hd, add_mul, one_mul]
 
-private lemma primorial_eq_mul_pred {p : ℕ} (hp : p.Prime) :
+private lemma q27 {p : ℕ} (hp : p.Prime) :
     primorial p = p * primorial (p - 1) := by
   unfold primorial
   have hp1 : p - 1 + 1 = p := Nat.sub_add_cancel hp.pos
   rw [hp1, Finset.range_add_one, Finset.filter_insert, if_pos hp,
     Finset.prod_insert (by simp)]
 
-private lemma coprime_primorial_iff_rough_next {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) :
-    x.Coprime (primorial p) ↔ Rough (nextPrime p) x := by
-  rw [rough_iff_forall_prime hx]
+private lemma q28 {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) :
+    x.Coprime (primorial p) ↔ q13 (nextPrime p) x := by
+  rw [q15 hx]
   constructor
   · intro hcop s hs hsd
     by_contra hlt
@@ -403,7 +403,7 @@ private lemma coprime_primorial_iff_rough_next {p x : ℕ} (hp : p.Prime) (hx : 
     have hsp : s ≤ p := by
       by_contra hgt
       push Not at hgt
-      exact absurd (nextPrime_le_of_lt hs hgt) (not_le.mpr hlt)
+      exact absurd (q2 hs hgt) (not_le.mpr hlt)
     have hmem : s ∈ (Finset.range (p + 1)).filter Nat.Prime := by
       simp [Nat.lt_succ_iff.mpr hsp, hs]
     have hsdP : s ∣ primorial p := Finset.dvd_prod_of_mem _ hmem
@@ -421,12 +421,12 @@ private lemma coprime_primorial_iff_rough_next {p x : ℕ} (hp : p.Prime) (hx : 
     simp only [mem_filter, mem_range] at hr_mem
     have heq : s = r := (hr_mem.2.eq_one_or_self_of_dvd s hsr).resolve_left hs.ne_one
     have hge : nextPrime p ≤ s := h s hs hsx
-    have hlt : p < nextPrime p := lt_nextPrime hp
+    have hlt : p < nextPrime p := q1 hp
     omega
 
-private lemma coprime_primorial_pred_iff_rough {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) :
-    x.Coprime (primorial (p - 1)) ↔ Rough p x := by
-  rw [rough_iff_forall_prime hx]
+private lemma q29 {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x) :
+    x.Coprime (primorial (p - 1)) ↔ q13 p x := by
+  rw [q15 hx]
   have hp1 : p - 1 + 1 = p := Nat.sub_add_cancel hp.pos
   constructor
   · intro hcop s hs hsd
@@ -450,12 +450,12 @@ private lemma coprime_primorial_pred_iff_rough {p x : ℕ} (hp : p.Prime) (hx : 
     have hge : p ≤ s := h s hs hsx
     omega
 
-private lemma phi_ge_of_ge_primorial {p m : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
+private lemma q30 {p m : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (hm : primorial p ≤ m) :
-    Phi p m ≤ Phi (nextPrime p) (3 * m - 1) := by
+    q14 p m ≤ q14 (nextPrime p) (3 * m - 1) := by
   set P := primorial p
   set P₀ := primorial (p - 1)
-  have hP_eq : P = p * P₀ := primorial_eq_mul_pred hp
+  have hP_eq : P = p * P₀ := q27 hp
   have hP_pos : 1 ≤ P := primorial_pos p
   have hP0_pos : 1 ≤ P₀ := primorial_pos (p - 1)
   have hP2 : 2 ≤ P := by
@@ -472,27 +472,27 @@ private lemma phi_ge_of_ge_primorial {p m : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     have h3 : 3 * k * P = 3 * (k * P) := by ring
     omega
   have hcop_pP0 : p.Coprime P₀ := by
-    rw [coprime_primorial_pred_iff_rough hp hp.pos]
+    rw [q29 hp hp.pos]
     exact Or.inr hp.minFac_eq.ge
   have htot : Nat.totient P = (p - 1) * Nat.totient P₀ := by
     rw [hP_eq, Nat.totient_mul hcop_pP0, Nat.totient_prime hp]
-  have hPhi_p : Phi p ((k + 1) * P) = (k + 1) * p * Nat.totient P₀ := by
-    unfold Phi
-    have hfilt : (Finset.Icc 1 ((k + 1) * P)).filter (fun x => Rough p x) =
+  have hPhi_p : q14 p ((k + 1) * P) = (k + 1) * p * Nat.totient P₀ := by
+    unfold q14
+    have hfilt : (Finset.Icc 1 ((k + 1) * P)).filter (fun x => q13 p x) =
         (Finset.Icc 1 ((k + 1) * p * P₀)).filter (fun x => x.Coprime P₀) := by
       rw [hP_eq, ← mul_assoc]
       ext x; simp only [mem_filter, mem_Icc]
-      exact ⟨fun ⟨hx, hr⟩ => ⟨hx, (coprime_primorial_pred_iff_rough hp hx.1).mpr hr⟩,
-        fun ⟨hx, hc⟩ => ⟨hx, (coprime_primorial_pred_iff_rough hp hx.1).mp hc⟩⟩
-    rw [hfilt, card_coprime_mul ((k + 1) * p) P₀ hP0_pos]
-  have hPhi_q : Phi (nextPrime p) (3 * k * P - 1) = 3 * k * Nat.totient P := by
-    unfold Phi
-    have hfilt : (Finset.Icc 1 (3 * k * P - 1)).filter (fun x => Rough (nextPrime p) x) =
+      exact ⟨fun ⟨hx, hr⟩ => ⟨hx, (q29 hp hx.1).mpr hr⟩,
+        fun ⟨hx, hc⟩ => ⟨hx, (q29 hp hx.1).mp hc⟩⟩
+    rw [hfilt, q26 ((k + 1) * p) P₀ hP0_pos]
+  have hPhi_q : q14 (nextPrime p) (3 * k * P - 1) = 3 * k * Nat.totient P := by
+    unfold q14
+    have hfilt : (Finset.Icc 1 (3 * k * P - 1)).filter (fun x => q13 (nextPrime p) x) =
         (Finset.Icc 1 (3 * k * P)).filter (fun x => x.Coprime P) := by
       ext x; simp only [mem_filter, mem_Icc]
       constructor
       · rintro ⟨⟨hx1, hxu⟩, hr⟩
-        exact ⟨⟨hx1, by omega⟩, (coprime_primorial_iff_rough_next hp hx1).mpr hr⟩
+        exact ⟨⟨hx1, by omega⟩, (q28 hp hx1).mpr hr⟩
       · rintro ⟨⟨hx1, hxu⟩, hc⟩
         have hne : x ≠ 3 * k * P := by
           intro heq; subst heq
@@ -500,10 +500,10 @@ private lemma phi_ge_of_ge_primorial {p m : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
           have : P ∣ 1 := hc.gcd_eq_one ▸ Nat.dvd_gcd hP_dvd dvd_rfl
           have := Nat.le_of_dvd one_pos this
           omega
-        exact ⟨⟨hx1, by omega⟩, (coprime_primorial_iff_rough_next hp hx1).mp hc⟩
-    rw [hfilt, card_coprime_mul (3 * k) P hP_pos]
-  calc Phi p m
-      ≤ Phi p ((k + 1) * P) := phi_mono hm_lt
+        exact ⟨⟨hx1, by omega⟩, (q28 hp hx1).mp hc⟩
+    rw [hfilt, q26 (3 * k) P hP_pos]
+  calc q14 p m
+      ≤ q14 p ((k + 1) * P) := q21 hm_lt
     _ = (k + 1) * p * Nat.totient P₀ := hPhi_p
     _ ≤ 3 * k * (p - 1) * Nat.totient P₀ := by
         refine Nat.mul_le_mul_right _ ?_
@@ -512,12 +512,12 @@ private lemma phi_ge_of_ge_primorial {p m : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
           nlinarith
         exact h1
     _ = 3 * k * Nat.totient P := by rw [htot]; ring
-    _ = Phi (nextPrime p) (3 * k * P - 1) := hPhi_q.symm
-    _ ≤ Phi (nextPrime p) (3 * m - 1) := phi_mono h3m_ge
+    _ = q14 (nextPrime p) (3 * k * P - 1) := hPhi_q.symm
+    _ ≤ q14 (nextPrime p) (3 * m - 1) := q21 h3m_ge
 
-private lemma phi_le_coprime30 {p N : ℕ} (hp7 : 7 ≤ p) :
-    Phi p N ≤ 8 * (N / 30 + 1) := by
-  have hsub : (Finset.Icc 1 N).filter (fun x => Rough p x) ⊆
+private lemma q31 {p N : ℕ} (hp7 : 7 ≤ p) :
+    q14 p N ≤ 8 * (N / 30 + 1) := by
+  have hsub : (Finset.Icc 1 N).filter (fun x => q13 p x) ⊆
       (Finset.Icc 1 ((N / 30 + 1) * 30)).filter (fun x => x.Coprime 30) := by
     intro x hx
     simp only [mem_filter, mem_Icc] at hx ⊢
@@ -528,22 +528,22 @@ private lemma phi_le_coprime30 {p N : ℕ} (hp7 : 7 ≤ p) :
     have hsg : s ∣ Nat.gcd x 30 := Nat.minFac_dvd _
     have hsx : s ∣ x := dvd_trans hsg (Nat.gcd_dvd_left _ _)
     have hs30 : s ∣ 30 := dvd_trans hsg (Nat.gcd_dvd_right _ _)
-    have hge : p ≤ s := (rough_iff_forall_prime hx.1.1).mp hx.2 s hs hsx
+    have hge : p ≤ s := (q15 hx.1.1).mp hx.2 s hs hsx
     have hs5 : s ≤ 5 := by
       have hle30 : s ≤ 30 := Nat.le_of_dvd (by decide) hs30
       interval_cases s <;> first | omega | exact absurd hs (by decide)
     omega
-  calc Phi p N
+  calc q14 p N
       ≤ ((Finset.Icc 1 ((N / 30 + 1) * 30)).filter (fun x => x.Coprime 30)).card :=
         Finset.card_le_card hsub
-    _ = (N / 30 + 1) * Nat.totient 30 := card_coprime_mul (N / 30 + 1) 30 (by decide)
+    _ = (N / 30 + 1) * Nat.totient 30 := q26 (N / 30 + 1) 30 (by decide)
     _ = 8 * (N / 30 + 1) := by
         have ht : Nat.totient 30 = 8 := by decide
         rw [ht, mul_comm]
 
 /-! ### Section 4: Chebyshev / Bertrand prime-counting bound -/
 
-private lemma centralBinom_le_with_primes (m : ℕ) (hm : 2 < m) :
+private lemma q32 (m : ℕ) (hm : 2 < m) :
     m.centralBinom ≤ (2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) *
       (2 * m) ^ ((Finset.Ioc m (2 * m)).filter Nat.Prime).card := by
   have hm_pos : 0 < m := by omega
@@ -601,13 +601,13 @@ private lemma centralBinom_le_with_primes (m : ℕ) (hm : 2 < m) :
   · refine (Finset.prod_le_prod' fun p _ => (Nat.pow_factorization_choose_le (by omega) : f p ≤ 2 * m)).trans ?_
     rw [Finset.prod_const]
 
-private lemma chebyshev_prime_count_nat {m : ℕ} (hm : 4 ≤ m) :
+private lemma q33 {m : ℕ} (hm : 4 ≤ m) :
     2 * (m - 2 * m / 3) < (Nat.log 2 (2 * m) + 1) *
       (1 + Nat.sqrt (2 * m) + ((Finset.Ioc m (2 * m)).filter Nat.Prime).card) := by
   set k := ((Finset.Ioc m (2 * m)).filter Nat.Prime).card
   set s := Nat.log 2 (2 * m) + 1
   have hcb : 4 ^ m < m * m.centralBinom := Nat.four_pow_lt_mul_centralBinom m hm
-  have hub := centralBinom_le_with_primes m (by omega)
+  have hub := q32 m (by omega)
   have h1 : 4 ^ m < m * ((2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) * (2 * m) ^ k) :=
     lt_of_lt_of_le hcb (Nat.mul_le_mul_left m hub)
   have h2 : 4 ^ (m - 2 * m / 3) * 4 ^ (2 * m / 3) <
@@ -634,7 +634,7 @@ private lemma chebyshev_prime_count_nat {m : ℕ} (hm : 4 ≤ m) :
 
 /-! ### Section 5: Pure-Nat arithmetic for `m ≥ 4327` and witness primes for `m ≤ 4326` -/
 
-private lemma pow_two_gt_quad {k : ℕ} (hk : 25 ≤ k) :
+private lemma q34 {k : ℕ} (hk : 25 ≤ k) :
     3200 * (3 * k + 2) ^ 2 < 2 ^ k := by
   induction k, hk using Nat.le_induction with
   | base => norm_num
@@ -645,7 +645,7 @@ private lemma pow_two_gt_quad {k : ℕ} (hk : 25 ≤ k) :
       _ < 2 * 2 ^ n := Nat.mul_lt_mul_of_pos_left ih (by decide)
       _ = 2 ^ (n + 1) := by ring
 
-private lemma large_m_arith {p m : ℕ} (hp11 : 11 ≤ p) (hpm2 : p ^ 2 ≤ m)
+private lemma q35 {p m : ℕ} (hp11 : 11 ≤ p) (hpm2 : p ^ 2 ≤ m)
     (hm4327 : 4327 ≤ m) (hm_lt : m < 4 ^ p) :
     (Nat.log 2 (2 * m) + 1) * (Nat.sqrt (2 * m) + 8 * ((m / p) / 30 + 1)) ≤
       2 * (m - 2 * m / 3) := by
@@ -699,7 +699,7 @@ private lemma large_m_arith {p m : ℕ} (hp11 : 11 ≤ p) (hpm2 : p ^ 2 ≤ m)
         have hp_le : p ≤ 3 * (p / 3) + 2 := by omega
         calc 2 * m < 3200 * p ^ 2 := by omega
           _ ≤ 3200 * (3 * (p / 3) + 2) ^ 2 := Nat.mul_le_mul_left 3200 (Nat.pow_le_pow_left hp_le 2)
-          _ < 2 ^ (p / 3) := pow_two_gt_quad hk25
+          _ < 2 ^ (p / 3) := q34 hk25
       have hs3 : 3 * s ≤ p := by
         have hlog := Nat.log_lt_of_lt_pow (by omega : 2 * m ≠ 0) h2m_lt
         omega
@@ -768,34 +768,34 @@ private lemma large_m_arith {p m : ℕ} (hp11 : 11 ≤ p) (hpm2 : p ^ 2 ≤ m)
                 exact hbucket 1048576 25 1448 hlo (by rw [show 2 ^ 25 = 33554432 by norm_num]; omega)
                   (by norm_num) (by decide) (by nlinarith only [hp26, hlo])
 
-private def smallPrimes : List ℕ :=
+private def q36 : List ℕ :=
   [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73]
 
-private def isStrictlyInc : List ℕ → Bool
+private def q37 : List ℕ → Bool
   | [] => true
   | [_] => true
-  | a :: b :: t => decide (a < b) && isStrictlyInc (b :: t)
+  | a :: b :: t => decide (a < b) && q37 (b :: t)
 
-private lemma isStrictlyInc_lt : ∀ (a : ℕ) (L : List ℕ),
-    isStrictlyInc (a :: L) = true → ∀ x ∈ L, a < x
+private lemma q38 : ∀ (a : ℕ) (L : List ℕ),
+    q37 (a :: L) = true → ∀ x ∈ L, a < x
   | _, [], _, _, hx => nomatch hx
   | a, b :: t, h, x, hx => by
-    simp only [isStrictlyInc, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [q37, Bool.and_eq_true, decide_eq_true_eq] at h
     rcases List.mem_cons.mp hx with rfl | hxt
     · exact h.1
-    · exact lt_trans h.1 (isStrictlyInc_lt b t h.2 x hxt)
+    · exact lt_trans h.1 (q38 b t h.2 x hxt)
 
-private lemma isStrictlyInc_nodup : ∀ (L : List ℕ), isStrictlyInc L = true → L.Nodup
+private lemma q39 : ∀ (L : List ℕ), q37 L = true → L.Nodup
   | [], _ => List.nodup_nil
   | [_], _ => List.nodup_singleton _
   | a :: b :: t, h => by
-    have hlt := isStrictlyInc_lt a (b :: t) h
-    simp only [isStrictlyInc, Bool.and_eq_true, decide_eq_true_eq] at h
+    have hlt := q38 a (b :: t) h
+    simp only [q37, Bool.and_eq_true, decide_eq_true_eq] at h
     rw [List.nodup_cons]
-    exact ⟨fun ha => (hlt a ha).false, isStrictlyInc_nodup (b :: t) h.2⟩
+    exact ⟨fun ha => (hlt a ha).false, q39 (b :: t) h.2⟩
 
-private lemma prime_mem_smallPrimes {d : ℕ} (hd : d.Prime) (hlt : d < 79) :
-    d ∈ smallPrimes := by
+private lemma q40 {d : ℕ} (hd : d.Prime) (hlt : d < 79) :
+    d ∈ q36 := by
   by_cases h2 : d = 2
   · subst h2; decide
   by_cases h3 : d = 3
@@ -815,7 +815,7 @@ private lemma prime_mem_smallPrimes {d : ℕ} (hd : d.Prime) (hlt : d < 79) :
   have hm5 : d % 5 ≠ 0 := hnd 5 (by decide) h5
   have hm7 : d % 7 ≠ 0 := hnd 7 (by decide) h7
   have hall : (List.range 79).all (fun n =>
-      decide (n < 2 ∨ n % 2 = 0 ∨ n % 3 = 0 ∨ n % 5 = 0 ∨ n % 7 = 0 ∨ n ∈ smallPrimes)) = true := by
+      decide (n < 2 ∨ n % 2 = 0 ∨ n % 3 = 0 ∨ n % 5 = 0 ∨ n % 7 = 0 ∨ n ∈ q36)) = true := by
     decide
   rw [List.all_eq_true] at hall
   have hmem := hall d (List.mem_range.mpr hlt)
@@ -829,18 +829,18 @@ private lemma prime_mem_smallPrimes {d : ℕ} (hd : d.Prime) (hlt : d < 79) :
   · exact absurd h hm7
   · exact h
 
-private def checkWitnessList (R U : ℕ) (L : List ℕ) : Bool :=
-  isStrictlyInc L &&
+private def q41 (R U : ℕ) (L : List ℕ) : Bool :=
+  q37 L &&
     L.all (fun q => decide (R < q ∧ q ≤ U ∧ 2 ≤ q ∧ q < 6241) &&
-      smallPrimes.all (fun d => decide (q ≤ d ∨ q % d ≠ 0)))
+      q36.all (fun d => decide (q ≤ d ∨ q % d ≠ 0)))
 
-private lemma primes_card_ge_of_witness {R U : ℕ} (L : List ℕ)
-    (hok : checkWitnessList R U L = true) :
+private lemma q42 {R U : ℕ} (L : List ℕ)
+    (hok : q41 R U L = true) :
     L.length ≤ ((Finset.Ioc R U).filter Nat.Prime).card := by
-  unfold checkWitnessList at hok
+  unfold q41 at hok
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hok
   obtain ⟨hinc, hall⟩ := hok
-  have hnodup : L.Nodup := isStrictlyInc_nodup L hinc
+  have hnodup : L.Nodup := q39 L hinc
   have hsub : L.toFinset ⊆ (Finset.Ioc R U).filter Nat.Prime := by
     intro q hq
     rw [List.mem_toFinset] at hq
@@ -857,19 +857,19 @@ private lemma primes_card_ge_of_witness {R U : ℕ} (L : List ℕ)
       have : d ≤ q := Nat.le_of_dvd (by omega) hdq
       have hne : d ≠ q := fun heq => hnp (heq ▸ hdp)
       omega
-    have hd_mem : d ∈ smallPrimes := prime_mem_smallPrimes hdp hd_lt79
+    have hd_mem : d ∈ q36 := q40 hdp hd_lt79
     rcases hndvd d hd_mem with hle | hmod
     · omega
     · exact hmod (Nat.mod_eq_zero_of_dvd hdq)
   calc L.length = L.toFinset.card := (List.toFinset_card_of_nodup hnodup).symm
     _ ≤ ((Finset.Ioc R U).filter Nat.Prime).card := Finset.card_le_card hsub
 
-private lemma small_interval_primes {p m : ℕ} (hp7 : 7 ≤ p) (hm49 : 49 ≤ m)
+private lemma q43 {p m : ℕ} (hp7 : 7 ≤ p) (hm49 : 49 ≤ m)
     (hm4326 : m ≤ 4326) (hm_ltP : m < primorial p) :
     8 * ((m / p) / 30 + 1) ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card := by
   have hstep : ∀ (L R need : ℕ) (W : List ℕ),
       L ≤ m → m ≤ R → 8 * ((m / p) / 30 + 1) ≤ need →
-      W.length = need → checkWitnessList R (3 * L - 1) W = true →
+      W.length = need → q41 R (3 * L - 1) W = true →
       8 * ((m / p) / 30 + 1) ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card := by
     intro L R need W hL hR hneed hlen hok
     have hsub : (Finset.Ioc R (3 * L - 1)).filter Nat.Prime ⊆
@@ -879,7 +879,7 @@ private lemma small_interval_primes {p m : ℕ} (hp7 : 7 ≤ p) (hm49 : 49 ≤ m
       exact ⟨⟨by omega, by omega⟩, hx.2⟩
     calc 8 * ((m / p) / 30 + 1) ≤ need := hneed
       _ = W.length := hlen.symm
-      _ ≤ ((Finset.Ioc R (3 * L - 1)).filter Nat.Prime).card := primes_card_ge_of_witness W hok
+      _ ≤ ((Finset.Ioc R (3 * L - 1)).filter Nat.Prime).card := q42 W hok
       _ ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card := Finset.card_le_card hsub
   have hp11_of : 210 ≤ m → 11 ≤ p := by
     intro h210
@@ -948,11 +948,11 @@ private lemma small_interval_primes {p m : ℕ} (hp7 : 7 ≤ p) (hm49 : 49 ≤ m
               have : m / p < 394 := (Nat.div_lt_iff_lt_mul (by omega)).mpr (by nlinarith only [hm4326, hp11])
               omega
 
-/-! ### Section 6: Core inequality `Phi p m ≤ Phi (nextPrime p) (3 * m - 1)` and Main Theorem -/
+/-! ### Section 6: Core inequality `q14 p m ≤ q14 (nextPrime p) (3 * m - 1)` and Main Theorem -/
 
-private lemma phi_le_one_of_lt {p N : ℕ} (hN : N < p) : Phi p N ≤ 1 := by
-  unfold Phi
-  have hsub : (Finset.Icc 1 N).filter (fun x => Rough p x) ⊆ {1} := by
+private lemma q44 {p N : ℕ} (hN : N < p) : q14 p N ≤ 1 := by
+  unfold q14
+  have hsub : (Finset.Icc 1 N).filter (fun x => q13 p x) ⊆ {1} := by
     intro x hx
     simp only [mem_filter, mem_Icc, mem_singleton] at hx ⊢
     rcases hx.2 with rfl | hge
@@ -961,18 +961,18 @@ private lemma phi_le_one_of_lt {p N : ℕ} (hN : N < p) : Phi p N ≤ 1 := by
       omega
   exact (Finset.card_le_card hsub).trans (by simp)
 
-private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) :
-    Phi p m ≤ Phi (nextPrime p) (3 * m - 1) := by
+private lemma q45 {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m) :
+    q14 p m ≤ q14 (nextPrime p) (3 * m - 1) := by
   by_cases hp2 : p = 2
   · subst hp2
-    rw [nextPrime_two]
-    have hPhi2 : Phi 2 m ≤ m := by
-      unfold Phi
-      calc ((Finset.Icc 1 m).filter (fun x => Rough 2 x)).card
+    rw [q3]
+    have hPhi2 : q14 2 m ≤ m := by
+      unfold q14
+      calc ((Finset.Icc 1 m).filter (fun x => q13 2 x)).card
           ≤ (Finset.Icc 1 m).card := Finset.card_filter_le _ _
         _ = m := by rw [Nat.card_Icc]; omega
-    have hPhi3 : m ≤ Phi 3 (3 * m - 1) := by
-      unfold Phi
+    have hPhi3 : m ≤ q14 3 (3 * m - 1) := by
+      unfold q14
       have hcard : m = (Finset.range m).card := (Finset.card_range m).symm
       rw [hcard]
       refine Finset.card_le_card_of_injOn (fun i => 2 * i + 1) ?_ ?_
@@ -995,22 +995,22 @@ private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
     exact hPhi2.trans hPhi3
   · have hp3 : 3 ≤ p := by have := hp.two_le; omega
     by_cases hmltp : m < p
-    · exact (phi_le_one_of_lt hmltp).trans (phi_pos (by omega))
+    · exact (q44 hmltp).trans (q20 (by omega))
     · push Not at hmltp
       by_cases hmltp2 : m < p ^ 2
-      · rw [phi_split hp]
+      · rw [q22 hp]
         have hmp : m / p < p := (Nat.div_lt_iff_lt_mul hp.pos).mpr (by simpa [sq] using hmltp2)
-        have h1 : Phi p (m / p) ≤ 1 := phi_le_one_of_lt hmp
+        have h1 : q14 p (m / p) ≤ 1 := q44 hmp
         obtain ⟨r, hrp, hmr, hr2m⟩ := Nat.exists_prime_lt_and_le_two_mul m (by omega)
         have hpr1 : 1 ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card :=
           Finset.card_pos.mpr ⟨r, by simp only [mem_filter, mem_Ioc]; exact ⟨⟨hmr, by omega⟩, hrp⟩⟩
-        calc Phi (nextPrime p) m + Phi p (m / p)
-            ≤ Phi (nextPrime p) m + ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card :=
+        calc q14 (nextPrime p) m + q14 p (m / p)
+            ≤ q14 (nextPrime p) m + ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card :=
               Nat.add_le_add_left (h1.trans hpr1) _
-          _ ≤ Phi (nextPrime p) (3 * m - 1) := phi_sub_ge_primes_Ioc hmltp (by omega)
+          _ ≤ q14 (nextPrime p) (3 * m - 1) := q23 hmltp (by omega)
       · push Not at hmltp2
         by_cases hmP : primorial p ≤ m
-        · exact phi_ge_of_ge_primorial hp hp3 hmP
+        · exact q30 hp hp3 hmP
         · push Not at hmP
           have hpne3 : p ≠ 3 := by
             intro h3; subst h3
@@ -1019,17 +1019,17 @@ private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
           have hp5 : 5 ≤ p := by
             rcases hp.odd_of_ne_two hp2 with ⟨t, ht⟩
             omega
-          rw [phi_split hp]
-          suffices hpr : Phi p (m / p) ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card by
-            exact (Nat.add_le_add_left hpr _).trans (phi_sub_ge_primes_Ioc hmltp (by omega))
+          rw [q22 hp]
+          suffices hpr : q14 p (m / p) ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card by
+            exact (Nat.add_le_add_left hpr _).trans (q23 hmltp (by omega))
           by_cases hp5_eq : p = 5
           · subst hp5_eq
             have hP5 : primorial 5 = 30 := by decide
-            have hle2 : Phi 5 (m / 5) ≤ 2 := by
+            have hle2 : q14 5 (m / 5) ≤ 2 := by
               have hdiv5 : m / 5 ≤ 5 := by omega
-              have h5 : Phi 5 5 ≤ 2 := by
-                unfold Phi
-                have hsub : (Finset.Icc 1 5).filter (fun x => Rough 5 x) ⊆ {1, 5} := by
+              have h5 : q14 5 5 ≤ 2 := by
+                unfold q14
+                have hsub : (Finset.Icc 1 5).filter (fun x => q13 5 x) ⊆ {1, 5} := by
                   intro x hx
                   simp only [mem_filter, mem_Icc, mem_insert, mem_singleton] at hx ⊢
                   rcases hx.2 with rfl | hge
@@ -1037,7 +1037,7 @@ private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
                   · have hmf : x.minFac ≤ x := Nat.minFac_le (by omega)
                     right; omega
                 exact (Finset.card_le_card hsub).trans (by decide)
-              exact (phi_mono hdiv5).trans h5
+              exact (q21 hdiv5).trans h5
             have hge2 : 2 ≤ ((Finset.Ioc m (3 * m - 1)).filter Nat.Prime).card := by
               have hsub : ({31, 37} : Finset ℕ) ⊆ (Finset.Ioc m (3 * m - 1)).filter Nat.Prime := by
                 intro x hx
@@ -1050,10 +1050,10 @@ private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
           · have hp7 : 7 ≤ p := by
               rcases hp.odd_of_ne_two hp2 with ⟨t, ht⟩
               omega
-            have hPhi30 : Phi p (m / p) ≤ 8 * ((m / p) / 30 + 1) := phi_le_coprime30 hp7
+            have hPhi30 : q14 p (m / p) ≤ 8 * ((m / p) / 30 + 1) := q31 hp7
             by_cases hm4326 : m ≤ 4326
             · have hm49 : 49 ≤ m := by nlinarith
-              exact hPhi30.trans (small_interval_primes hp7 hm49 hm4326 hmP)
+              exact hPhi30.trans (q43 hp7 hm49 hm4326 hmP)
             · push Not at hm4326
               have hp11 : 11 ≤ p := by
                 by_contra hlt; push Not at hlt
@@ -1061,8 +1061,8 @@ private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
                 have hP10 : primorial 10 = 210 := by decide
                 omega
               have hm_4p : m < 4 ^ p := lt_of_lt_of_le hmP (primorial_le_four_pow p)
-              have harith := large_m_arith hp11 hmltp2 (by omega) hm_4p
-              have hcheb := chebyshev_prime_count_nat (by omega : 4 ≤ m)
+              have harith := q35 hp11 hmltp2 (by omega) hm_4p
+              have hcheb := q33 (by omega : 4 ≤ m)
               have hk_ge : 8 * ((m / p) / 30 + 1) ≤ ((Finset.Ioc m (2 * m)).filter Nat.Prime).card := by
                 by_contra hlt; push Not at hlt
                 have h1 : 1 + Nat.sqrt (2 * m) + ((Finset.Ioc m (2 * m)).filter Nat.Prime).card ≤
@@ -1076,24 +1076,24 @@ private lemma phi_three_mul_sub_one_ge {p m : ℕ} (hp : p.Prime) (hm : 1 ≤ m)
                 exact ⟨⟨hx.1.1, by omega⟩, hx.2⟩
               exact hPhi30.trans (hk_ge.trans (Finset.card_le_card hsub))
 
-private lemma B_lt_three_mul_S {n : ℕ} (hn : 2 ≤ n) : B n < 3 * S n := by
+private lemma q46 {n : ℕ} (hn : 2 ≤ n) : B n < 3 * S n := by
   set p := n.minFac
   set q := nextPrime p
   set m := n / p
   have hp : p.Prime := Nat.minFac_prime (by omega)
-  have hq : q.Prime := nextPrime_prime p
+  have hq : q.Prime := q0 p
   have hmul : p * m = n := Nat.mul_div_cancel' (Nat.minFac_dvd n)
   have hm : 1 ≤ m := by
     by_contra h0; push Not at h0; interval_cases m; simp at hmul; omega
   have hSn : q * m ≤ S n := by
-    rw [← hmul, S_mul hp.ne_zero (by omega), S_prime hp]
-    exact Nat.mul_le_mul_left q (le_S hm)
-  have hphi : Phi p m ≤ Phi q (3 * m - 1) := phi_three_mul_sub_one_ge hp hm
-  have hidx : idx n = Phi p m := idx_eq_phi hn
-  have hidx_pos : 1 ≤ idx n := hidx ▸ phi_pos hm
+    rw [← hmul, q7 hp.ne_zero (by omega), q6 hp]
+    exact Nat.mul_le_mul_left q (q8 hm)
+  have hphi : q14 p m ≤ q14 q (3 * m - 1) := q45 hp hm
+  have hidx : idx n = q14 p m := q19 hn
+  have hidx_pos : 1 ≤ idx n := hidx ▸ q20 hm
   have hcnt : Nat.count (fun k => 2 ≤ k ∧ k.minFac = q) (q * (3 * m - 1) + 1) =
-      Phi q (3 * m - 1) := by
-    rw [Nat.count_eq_card_filter_range, ← card_minFac_eq_phi hq]
+      q14 q (3 * m - 1) := by
+    rw [Nat.count_eq_card_filter_range, ← q18 hq]
     congr 1; ext k
     simp only [mem_filter, mem_range, mem_Icc]
     constructor
@@ -1113,20 +1113,20 @@ private lemma B_lt_three_mul_S {n : ℕ} (hn : 2 ≤ n) : B n < 3 * S n := by
     omega
   nlinarith
 
-theorem main_proof :
+theorem q47 :
     {n : ℕ | 1 ≤ n ∧ S n = B n} = {n : ℕ | 1 ≤ n ∧ S n / Nat.gcd (S n) (B n) = 1} := by
   ext n
   simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨hn, heq⟩
     refine ⟨hn, ?_⟩
-    rw [heq, Nat.gcd_self, Nat.div_self (heq ▸ S_pos n)]
+    rw [heq, Nat.gcd_self, Nat.div_self (heq ▸ q4 n)]
   · rintro ⟨hn, hdiv⟩
     refine ⟨hn, ?_⟩
     by_cases hn1 : n = 1
-    · subst hn1; simp [S_one, B]
+    · subst hn1; simp [q5, B]
     · have hn2 : 2 ≤ n := by omega
-      have hS_pos : 0 < S n := S_pos n
+      have hS_pos : 0 < S n := q4 n
       have hg_pos : 0 < Nat.gcd (S n) (B n) := Nat.gcd_pos_of_pos_left (B n) hS_pos
       have hS_eq_g : S n = Nat.gcd (S n) (B n) := by
         have hmul := Nat.div_mul_cancel (Nat.gcd_dvd_left (S n) (B n))
@@ -1134,15 +1134,15 @@ theorem main_proof :
         exact hmul.symm
       have hdvd : S n ∣ B n := hS_eq_g ▸ Nat.gcd_dvd_right (S n) (B n)
       obtain ⟨c, hc⟩ := hdvd
-      have hB_pos : 0 < B n := lt_of_lt_of_le (by decide) (B_mem hn2).1
+      have hB_pos : 0 < B n := lt_of_lt_of_le (by decide) (q11 hn2).1
       have hc_pos : 1 ≤ c := by
         by_contra h0; push Not at h0; interval_cases c; simp at hc; omega
       have hc_lt3 : c < 3 := by
-        have hlt := B_lt_three_mul_S hn2
+        have hlt := q46 hn2
         rw [hc] at hlt
         nlinarith
       have hc_odd : Odd c := by
-        have hBo := B_odd hn2
+        have hBo := q12 hn2
         rw [hc] at hBo
         exact (Nat.odd_mul.mp hBo).2
       have hc1 : c = 1 := by
@@ -1153,4 +1153,4 @@ theorem main_proof :
 end OEISA280693Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a280693.main :=
-  OEISA280693Proof.main_proof
+  OEISA280693Proof.q47
